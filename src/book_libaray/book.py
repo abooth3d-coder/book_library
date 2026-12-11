@@ -1,94 +1,115 @@
+"""
+This module contains the Book class, which represents a book in the library.
+The Book class has attributes for the barcode, title, author, genre, year of publication,
+the type of the book (e.g., Hardcover, Paperback, eBook), and whether the book is owned or not.
+"""
+
+
 
 class Book:
-
+    """
+    Represents a book in the library.
+    Attributes:
+        barcode (str): The barcode of the book.
+        title (str): The title of the book.
+        author (str): The author of the book.
+        genre (str): The genre of the book.
+        year (int): The year of publication of the book.
+        book_type (str): The type of the book.
+        owned (bool): Whether the book is owned or not."""
     def __init__(self, barcode: str, title : str , author : str, genre : str, year : int, book_type : str, owned: bool) -> None:
-        self.barcode = barcode
-        self.title = title
-        self.author = author
-        self.genre = genre
-        self.year = year
-        self.book_type = book_type
-        self.owned = owned
+        self.__barcode = barcode
+        self.__title = title
+        self.__author = author
+        self.__genre = genre
+        self.__year = year
+        self.__book_type = book_type
+        self.__owned = owned
 
+    def get_barcode(self) -> str:
+        """
+        Returns the barcode of the book.
+        """
+        return self.__barcode
 
     def get_title(self) -> str:
         """
         Returns the title of the book.
         """
-        return self.title
+        return self.__title
 
 
     def get_author(self) -> str:
         """
         Returns the author of the book.
         """
-        return self.author
+        return self.__author
 
 
     def get_genre(self) -> str:
         """
         Returns the genre of the book.
         """
-        return self.genre
+        return self.__genre
 
 
     def get_year(self) -> int:
         """
         Returns the year of publication of the book.
         """
-        return self.year
+        return self.__year
 
 
     def get_book_type(self) -> str:
         """
         Returns the type of the book.
         """
-        return self.book_type
+        return self.__book_type
 
     def get_owned(self) -> bool:
         """
         Returns whether the book is owned or not.
         """
-        return self.owned
+        return self.__owned
 
 
     def edit_title(self, new_title: str) -> None:
         """
         Edits the title of the book.
         """
-        self.title = new_title
+        self.__title = new_title
 
 
     def edit_author(self, new_author: str) -> None:
         """
         Edits the author of the book.
         """
-        self.author = new_author
+        self.__author = new_author
 
 
     def edit_genre(self, new_genre: str) -> None:
         """
         Edits the genre of the book.
         """
-        self.genre = new_genre
+        self.__genre = new_genre
 
 
     def edit_year(self, new_year: int) -> None:
         """
         Edits the year of publication of the book.
         """
-        self.year = new_year
+        self.__year = new_year
 
 
     def edit_book_type(self, new_book_type: str) -> None:
         """
         Edits the type of the book.
         """
-        self.book_type = new_book_type
+        self.__book_type = new_book_type
 
 
     def set_owned(self, value: bool) -> None:
         """
         Sets the ownership status of the book.
         """
-        self.owned = value
+        self.__owned = value
