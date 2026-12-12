@@ -3,9 +3,6 @@ This module contains the Book class, which represents a book in the library.
 The Book class has attributes for the barcode, title, author, genre, year of publication,
 the type of the book (e.g., Hardcover, Paperback, eBook), and whether the book is owned or not.
 """
-
-
-
 class Book:
     """
     Represents a book in the library.
@@ -16,7 +13,7 @@ class Book:
         genre (str): The genre of the book.
         year (int): The year of publication of the book.
         book_type (str): The type of the book.
-        owned (bool): Whether the book is owned or not."""
+        read (bool): Whether the book is read or not."""
     def __init__(self, barcode: str, title : str, author : str, genre : str, year : int, book_type : str, read: bool) -> None:
         self.__barcode = barcode
         self.__title = title
@@ -113,3 +110,15 @@ class Book:
         Sets the ownership status of the book.
         """
         self.__read = value
+
+    def __str__(self) -> str:
+        """
+        Returns a string that represents the record of the book.
+        """
+        return (self.__barcode +
+                " - " + self.__title +
+                " - " + self.__author +
+                " - " + self.__genre +
+                " - " + str(self.__year) +
+                " - " + self.__book_type +
+                " - " + str(self.__read))
