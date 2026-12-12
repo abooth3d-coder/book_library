@@ -17,14 +17,14 @@ class Book:
         year (int): The year of publication of the book.
         book_type (str): The type of the book.
         owned (bool): Whether the book is owned or not."""
-    def __init__(self, barcode: str, title : str , author : str, genre : str, year : int, book_type : str, owned: bool) -> None:
+    def __init__(self, barcode: str, title : str, author : str, genre : str, year : int, book_type : str, read: bool) -> None:
         self.__barcode = barcode
         self.__title = title
         self.__author = author
         self.__genre = genre
         self.__year = year
         self.__book_type = book_type
-        self.__owned = owned
+        self.__read = read
 
     def get_barcode(self) -> str:
         """
@@ -66,11 +66,11 @@ class Book:
         """
         return self.__book_type
 
-    def get_owned(self) -> bool:
+    def get_read(self) -> bool:
         """
         Returns whether the book is owned or not.
         """
-        return self.__owned
+        return self.__read
 
 
     def edit_title(self, new_title: str) -> None:
@@ -108,8 +108,8 @@ class Book:
         self.__book_type = new_book_type
 
 
-    def set_owned(self, value: bool) -> None:
+    def set_read(self, value: bool) -> None:
         """
         Sets the ownership status of the book.
         """
-        self.__owned = value
+        self.__read = value
