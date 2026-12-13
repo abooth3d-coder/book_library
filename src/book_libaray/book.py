@@ -6,14 +6,19 @@ the type of the book (e.g., Hardcover, Paperback, eBook), and whether the book i
 class Book:
     """
     Represents a book in the library.
-    Attributes:
-        barcode (str): The barcode of the book.
-        title (str): The title of the book.
-        author (str): The author of the book.
-        genre (str): The genre of the book.
-        year (int): The year of publication of the book.
-        book_type (str): The type of the book.
-        read (bool): Whether the book is read or not."""
+
+    pre_conditions: True
+    Inputs:
+        barcode, a String: The barcode of the book.
+        title, a String: The title of the book.
+        author, a String: The author of the book.
+        genre, a String: The genre of the book.
+        year, an Integer: The year of publication of the book.
+        book_type, a String: The type of the book.
+        read, a Boolean: Whether the book is read or not.
+    Outputs: None
+    Post-Condition: all book values initialised.
+    """
     def __init__(self, barcode: str, title : str, author : str, genre : str, year : int, book_type : str, read: bool) -> None:
         self.__barcode = barcode
         self.__title = title
