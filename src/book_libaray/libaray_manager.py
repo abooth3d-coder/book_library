@@ -166,23 +166,22 @@ def search_book_by_title(title: str) -> list[Book] | None:
 
 def remove_book() -> None:
     """
-    User removes book from library.
+    User removes a book from the library.
 
-    input: none
-    output: none
-    pre-conditions: book dictionary not empty
+    :return: None
+    pre-conditions: book dictionary is not empty
     post-conditions: prompts user to search by title,
+                    gets the length of the list using helper __get_length(),
+                    if option list is None or length is 0,
+                        prints a no books found message to user and returns,
                     prints all found books,
-                    gets the length of list using helper __get_length(),
-                    if length of option list is 0,
-                        then, print no books found message to user,
-                        return,
-                    otherwise, if length of option list is 1
-                        then, continue as default chosen book
-                    otherwise, prompts user their chosen book to remove,
-                    gets the barcode of the chosen,
-                    remove the chosen book,
-                    prints success message to user
+                    if length of option list is 1,
+                        prompts user to confirm removal (returns if declined),
+                    otherwise, prompts user to select the index of the book to remove
+                        (prints an error and aborts if index is out of range),
+                    gets the barcode of the chosen book,
+                    removes the chosen book from the dictionary,
+                    prints a success message to user.
     """
     book_title: str = input("Please title of book you want to remove:").strip().lower()
     option_list: list[Book] | None = search_book_by_title(book_title)
