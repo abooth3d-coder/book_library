@@ -2,50 +2,59 @@
 Library management module that manages all books in the library system and logic for all the utilities.
 """
 
-from __future__ import annotations
+from __future__ import annotations  # imports annotations compatability #
 
-from book_libaray.book import Book
+from book_libaray.book import Book  #import Book class #
 
-__books: list[Book] = []
+__books: dict[str,Book] = {}
 
 def new_book()-> None:
     """
     Creates a new book by prompting the user for input.
     """
-    barcode: str = input("Enter the barcode of the book: ")
-    title: str = input("Enter the title of the book: ")
-    author: str = input("Enter the author of the book: ")
-    genre: str = input("Enter the genre of the book: ")
-    year: int = int(input("Enter the year of publication of the book: "))
-    book_type: str = input("Enter the type of the book (e.g., Hardcover, Paperback, eBook): ")
-    read: bool = False
-    read_input: str = input("Do you own this book? (yes/no): ").strip().lower()
-    if read_input == "yes":
-        read = True
-
-    book: Book = Book(barcode.strip(), title.strip().lower(), author.strip().lower(), genre.strip().lower(), year, book_type.strip().lower(), read)
-    if not __check_book_exists(barcode): __add_book(book)
+    barcode: str = input("Enter the barcode of the book: ").strip()
+    if __check_book_exists(barcode):
+        print(f"A book with barcode '{barcode}' already exists in the library.")
+        return
+    title: str = input("Enter the title of the book: ").strip()
+    author: str = input("Enter the author of the book: ").strip()
+    genre: str = input("Enter the genre of the book: ").strip()
+    try:
+        year: int = int(input("Enter the year of publication of the book: "))
+    except ValueError:
+        print("Invalid year. Book was not added.")
+        return
+    book_type: str = input("Enter the type of the book (e.g., Hardcover, Paperback, eBook): ").strip()
+    read_input: str = input("Have you read this book? (yes/no): ").strip().lower()
+    read: bool = read_input == "yes"
+    book: Book = Book(
+        barcode,
+        title.lower(),
+        author.lower(),
+        genre.lower(),
+        year,
+        book_type.lower(),
+        read
+    )
+    __add_book(barcode, book)
     print(f"'{title}' has been added to the library.")
 
 
-def __add_book(book: Book) -> None:
+def __add_book(barcode: str, book: Book) -> None:
     """
     Adds a book to the library.
     """
-    get_books().append(book)
+    get_books()[barcode] = book
 
 
 def __check_book_exists(barcode: str) -> bool:
     """
     Checks if a book with the given barcode exists in the library.
     """
-    for book in get_books():
-        if book.get_barcode() == barcode:
-            return True
-    return False
+    return barcode in get_books()
 
 
-def get_books() -> list[Book]:
+def get_books() -> dict[str,Book]:
     """
     Returns the list of books in the library.
     """
@@ -64,7 +73,7 @@ def print_all_books() -> None:
                     if __books is empty then print error message,
                     otherwise, pass __books to the print_books method
     """
-    all_books: list[Book] = get_books()
+    all_books: list[Book] = list(get_books().values())
     if not all_books:
         print("no book in library, please add books")
     else:
@@ -117,7 +126,7 @@ def search_book_by_genre(genre: str) -> list[Book] | None:
     if not keyword_checker(genre):
         return None
     filtered_books: list[Book] = []
-    for book in get_books():
+    for book in get_books().values():
         if genre in book.get_genre():
             filtered_books.append(book)
     filtered_books.sort(key=lambda b: (b.get_genre(), b.get_title()))
@@ -140,7 +149,7 @@ def search_book_by_title(title: str) -> list[Book] | None:
     if not keyword_checker(title):
         return None
     filtered_books: list[Book] = []
-    for book in get_books():
+    for book in get_books().values():
         if title in book.get_title():
             filtered_books.append(book)
     filtered_books.sort(key=lambda b: (b.get_title(), b.get_author()))
