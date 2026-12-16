@@ -6,9 +6,10 @@ from __future__ import annotations  # imports annotations compatability #
 
 from book_libaray.book import Book  #import Book class #
 
-__books: dict[str,Book] = {}
+__books: dict[str, Book] = {}
 
-def new_book()-> None:
+
+def new_book() -> None:
     """
     Creates a new book by prompting the user for input.
     """
@@ -54,7 +55,7 @@ def __check_book_exists(barcode: str) -> bool:
     return barcode in get_books()
 
 
-def get_books() -> dict[str,Book]:
+def get_books() -> dict[str, Book]:
     """
     Returns the list of books in the library.
     """
@@ -77,10 +78,10 @@ def print_all_books() -> None:
     if not all_books:
         print("no book in library, please add books")
     else:
-        print_books(all_books)
+        __print_books(all_books)
 
 
-def print_books(books_to_print: list[Book]) -> None:
+def __print_books(books_to_print: list[Book] | None) -> None:
     """
     Prints the list of filtered books to the user.
 
@@ -88,9 +89,16 @@ def print_books(books_to_print: list[Book]) -> None:
     pre-conditions: books_to_print is not empty
     post-conditions: prints headings template and then prints the list of filtered books
     """
-    print("\n- Barcode - Title - Author - genre - year - type - read")
-    print("\n_______________________________________________________")
-    for book in books_to_print: print(book)
+    if books_to_print is None:
+        print("No books found")
+        return
+    else:
+        index = 0
+        print("\n- Barcode - Title - Author - genre - year - type - read")
+        print("\n_______________________________________________________")
+        for book in books_to_print:
+            print(f"{index} - {book}")
+            index += 1
 
 
 def keyword_checker(keyword: str) -> bool:
@@ -118,39 +126,109 @@ def search_book_by_genre(genre: str) -> list[Book] | None:
     post-conditions: initialises filtered_book empty,
                     Safety net check if genre is empty,
                     otherwise, for each book if keyword is in the book's genre,
-                    append to the filtered_books list,
+                    append to the searched_books list,
                     filtered_book list sort by primarily by genre then secondly by title
     :param genre: a keyword defined by user input, a String
     :return output: a list of books filtered by user keyword parameter, a List[Book]
     """
     if not keyword_checker(genre):
         return None
-    filtered_books: list[Book] = []
+    searched_books: list[Book] = []
     for book in get_books().values():
         if genre in book.get_genre():
-            filtered_books.append(book)
-    filtered_books.sort(key=lambda b: (b.get_genre(), b.get_title()))
-    return filtered_books
+            searched_books.append(book)
+    searched_books.sort(key=lambda b: (b.get_genre(), b.get_title()))
+    return searched_books
 
 
 def search_book_by_title(title: str) -> list[Book] | None:
     """
-    Search Algorithm - User Filter books into a new list by title keyword.
+    Search Algorithm - User search books into a new list by title keyword.
 
     pre-conditions: title is not empty
     post-conditions: initialises filtered_book empty,
                     Safety net check if title is empty,
                     otherwise, for each book if keyword is in the book's title,
-                    append to the filtered_books list,
+                    append to the searched_books list,
                     filtered_book list sort by primarily by title then secondly by author
     :param title: a keyword defined by user input, a String
     :return output: a list of books filtered by user keyword parameter, a List[Book]
     """
     if not keyword_checker(title):
         return None
-    filtered_books: list[Book] = []
+    searched_books: list[Book] = []
     for book in get_books().values():
         if title in book.get_title():
-            filtered_books.append(book)
-    filtered_books.sort(key=lambda b: (b.get_title(), b.get_author()))
-    return filtered_books
+            searched_books.append(book)
+    searched_books.sort(key=lambda b: (b.get_title(), b.get_author()))
+    return searched_books
+
+
+def remove_book() -> None:
+    """
+    User removes book from library.
+
+    input: none
+    output: none
+    pre-conditions: book dictionary not empty
+    post-conditions: prompts user to search by title,
+                    prints all found books,
+                    gets the length of list using helper __get_length(),
+                    if length of option list is 0,
+                        then, print no books found message to user,
+                        return,
+                    otherwise, if length of option list is 1
+                        then, continue as default chosen book
+                    otherwise, prompts user their chosen book to remove,
+                    gets the barcode of the chosen,
+                    remove the chosen book,
+                    prints success message to user
+    """
+    book_title: str = input("Please title of book you want to remove:").strip().lower()
+    option_list: list[Book] | None = search_book_by_title(book_title)
+    if option_list is None:
+        print("No books found.")
+        return
+    else:
+        list_length: int = __get_length(option_list)
+        __print_books(option_list)
+        selected_index: int
+        selected_barcode: str
+        if list_length == 0:
+            print("No books found.")
+            return
+        elif list_length == 1:
+            response: str = (
+                input("single book, do you want to remove this book? yes/no").strip().lower()
+            )
+            if response == "yes" or response == "y":
+                selected_index = 0
+            else:
+                return
+        else:
+            selected_index = int(input("Please select the book you want to remove:"))
+            if selected_index > list_length - 1:
+                print("Selection cannot be higher than search result length")
+                print("Aborting!")
+                return
+            elif selected_index < 0:
+                print("Selection cannot be lower than 0")
+                print("Aborting!")
+                return
+        selected_barcode = option_list[selected_index].get_barcode()
+        del get_books()[selected_barcode]
+        print("Book successfully removed.")
+
+
+def __get_length(object_list: list[Book] | None) -> int:
+    """
+    get the length of the list parameter.
+
+    :param object_list: a list of book or None object to represents a list books or no books
+    :return: an integer, represents how many books in list
+    pre-condition: True
+    post-condition: return an integer of number of books in list,
+                    if list is None returns 0,
+                    otherwise, return the length of the list.
+    """
+    return len(object_list) if object_list is not None else 0
