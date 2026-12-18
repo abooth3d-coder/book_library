@@ -167,56 +167,77 @@ def search_book_by_title(title: str) -> list[Book] | None:
 def remove_book() -> None:
     """
     User removes a book from the library.
-
-    :return: None
+    
+    input: None
+    Output: None
     pre-conditions: book dictionary is not empty
     post-conditions: prompts user to search by title,
                     gets the length of the list using helper __get_length(),
-                    if option list is None or length is 0,
-                        prints a no books found message to user and returns,
-                    prints all found books,
-                    if length of option list is 1,
-                        prompts user to confirm removal (returns if declined),
-                    otherwise, prompts user to select the index of the book to remove
-                        (prints an error and aborts if index is out of range),
-                    gets the barcode of the chosen book,
+                    list of books is passed user_selecting_book method,
+                    if selected_book is None,
+                        return
+                    otherwise, gets the barcode of the chosen book,
                     removes the chosen book from the dictionary,
                     prints a success message to user.
     """
     book_title: str = input("Please title of book you want to remove:").strip().lower()
     option_list: list[Book] | None = search_book_by_title(book_title)
+    selected_book: Book | None = __user_selecting_book(option_list)
+    if selected_book is None: return
+    selected_barcode = selected_book.get_barcode()
+    del get_books()[selected_barcode]
+    print("Book successfully removed.")
+
+
+def __user_selecting_book(option_list: list[Book] | None) -> Book | None:
+    """
+    Prints list to user and then user selects a book the need.
+
+    Input: a list of Books or None, value that represents a list of filtered books or No Books
+    Output: a Book, value that represents a Book the user chose.
+    pre-condition: True
+    post-conditions: if option list is None,
+                        prints a no books found message to user and returns,
+                    prints all found books,
+                    if length of option list is 1,
+                        prompts user to confirm selection (returns if declined),
+                    otherwise, prompts user to select the index of the book
+                        (prints an error and aborts if index is out of range),
+    """
     if option_list is None:
         print("No books found.")
-        return
+        return None
     else:
         list_length: int = __get_length(option_list)
         __print_books(option_list)
         selected_index: int
-        selected_barcode: str
         if list_length == 0:
             print("No books found.")
-            return
+            return None
         elif list_length == 1:
             response: str = (
-                input("single book, do you want to remove this book? yes/no").strip().lower()
+                input("single book, do you want to select this book? yes/no").strip().lower()
             )
-            if response == "yes" or response == "y":
-                selected_index = 0
-            else:
-                return
+            if response == "no" or response == "n":
+                return None
+            else: selected_index = 0
         else:
-            selected_index = int(input("Please select the book you want to remove:"))
-            if selected_index > list_length - 1:
-                print("Selection cannot be higher than search result length")
-                print("Aborting!")
-                return
-            elif selected_index < 0:
-                print("Selection cannot be lower than 0")
-                print("Aborting!")
-                return
-        selected_barcode = option_list[selected_index].get_barcode()
-        del get_books()[selected_barcode]
-        print("Book successfully removed.")
+            selected_index = int(input("Please select the book:"))
+            if selected_index > list_length - 1 or selected_index < 0:
+                __print_errors(selected_index, list_length)
+                return None
+        return option_list[selected_index]
+
+
+def __print_errors(selected_index: int, list_length: int) -> None:
+    """
+    prints error messages to user.
+    """
+    if selected_index > list_length - 1:
+        print("Selection cannot be higher than search result length")
+    elif selected_index < 0:
+        print("Selection cannot be lower than 0")
+    print("Aborting!")
 
 
 def __get_length(object_list: list[Book] | None) -> int:
