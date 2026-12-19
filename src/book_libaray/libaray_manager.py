@@ -45,17 +45,17 @@ def __add_book(barcode: str, book: Book) -> None:
     """
     Adds a book to the library.
     """
-    get_books()[barcode] = book
+    __get_books()[barcode] = book
 
 
 def __check_book_exists(barcode: str) -> bool:
     """
     Checks if a book with the given barcode exists in the library.
     """
-    return barcode in get_books()
+    return barcode in __get_books()
 
 
-def get_books() -> dict[str, Book]:
+def __get_books() -> dict[str, Book]:
     """
     Returns the list of books in the library.
     """
@@ -74,7 +74,7 @@ def print_all_books() -> None:
                     if __books is empty then print error message,
                     otherwise, pass __books to the print_books method
     """
-    all_books: list[Book] = list(get_books().values())
+    all_books: list[Book] = list(__get_books().values())
     if not all_books:
         print("no book in library, please add books")
     else:
@@ -134,7 +134,7 @@ def search_book_by_genre(genre: str) -> list[Book] | None:
     if not keyword_checker(genre):
         return None
     searched_books: list[Book] = []
-    for book in get_books().values():
+    for book in __get_books().values():
         if genre in book.get_genre():
             searched_books.append(book)
     searched_books.sort(key=lambda b: (b.get_genre(), b.get_title()))
@@ -157,7 +157,7 @@ def search_book_by_title(title: str) -> list[Book] | None:
     if not keyword_checker(title):
         return None
     searched_books: list[Book] = []
-    for book in get_books().values():
+    for book in __get_books().values():
         if title in book.get_title():
             searched_books.append(book)
     searched_books.sort(key=lambda b: (b.get_title(), b.get_author()))
@@ -170,23 +170,65 @@ def remove_book() -> None:
     
     input: None
     Output: None
-    pre-conditions: book dictionary is not empty
-    post-conditions: prompts user to search by title,
-                    gets the length of the list using helper __get_length(),
-                    list of books is passed user_selecting_book method,
+    pre-conditions: book dictionary ≠ empty
+    post-conditions: Exercute prompt_search_selecting_operations() to generate a chosen book,
                     if selected_book is None,
                         return
                     otherwise, gets the barcode of the chosen book,
                     removes the chosen book from the dictionary,
                     prints a success message to user.
     """
-    book_title: str = input("Please title of book you want to remove:").strip().lower()
-    option_list: list[Book] | None = search_book_by_title(book_title)
-    selected_book: Book | None = __user_selecting_book(option_list)
+    selected_book: Book | None = prompt_search_selecting_operations()
     if selected_book is None: return
     selected_barcode = selected_book.get_barcode()
-    del get_books()[selected_barcode]
+    del __get_books()[selected_barcode]
     print("Book successfully removed.")
+
+
+def read_book() -> None:
+    """
+    User toggle read to a book in library.
+
+    input: None
+    output: None
+    pre-conditions: book dictionary ≠ empty
+    post-conditions: Exercute prompt_search_selecting_operations() to generate a chosen book,
+                    if selected_book is None,
+                        return
+                    otherwise, gets the barcode of chosen book,
+                    using the barcode to find selected book in Book dictionary and assigning to found_books,
+                    if book read in found_book is false:
+                        toggle the read field of the chosen book.
+                        prints read confirm message.
+                    otherwise, print book already read.
+    """
+    selected_book: Book | None = prompt_search_selecting_operations()
+    if selected_book is None:
+        return
+    selected_barcode = selected_book.get_barcode()
+    found_book: Book = __get_books()[selected_barcode]
+    if not found_book.get_read():
+        found_book.set_read(True)
+        print("Book have now been read")
+    else:
+        print("Book already read")
+
+    
+
+def prompt_search_selecting_operations() -> Book | None:
+    """
+    channels user into the prompt, search and selecting book operations.
+
+    input: None
+    output: a Book or a None, represents a value of a selected Book or no book,
+    pre-conditions: True
+    post-conditions: prompts user to search by title,
+                    searches book dictionary with the user keyword,
+                    list of books is passed user_selecting_book method,
+    """
+    book_title: str = input("Please title of book you want to find:").strip().lower()
+    option_list: list[Book] | None = search_book_by_title(book_title)
+    return __user_selecting_book(option_list)
 
 
 def __user_selecting_book(option_list: list[Book] | None) -> Book | None:
@@ -199,6 +241,7 @@ def __user_selecting_book(option_list: list[Book] | None) -> Book | None:
     post-conditions: if option list is None,
                         prints a no books found message to user and returns,
                     prints all found books,
+                    gets the length of the list using helper __get_length(),
                     if length of option list is 1,
                         prompts user to confirm selection (returns if declined),
                     otherwise, prompts user to select the index of the book
