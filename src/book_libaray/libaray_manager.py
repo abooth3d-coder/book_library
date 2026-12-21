@@ -249,8 +249,26 @@ def __filter_results(searched_books: list[Book]) -> list[Book]:
             is_valid = __filter_again_prompt()
             
     return filtered_list
-            
+
+
 def __filtering(keyword: str, book_list: list[Book], filter_option: str) -> list[Book]:
+    """
+    Helper method determine what is the filter and filter out any book with the users' keyword.
+
+    input: a String, keyword represents the users keyword,
+           a List, book_list represents a list of searched books,
+           a String, filter_options represents the type of filtering is occurring.
+    output: a list, represents a list of filtered books,
+    pre-conditions: keyword ≠ empty,
+                    book_list ≠ empty,
+                    filter_option ≠ empty.
+    post-conditions: created a new_list,
+                     for each book in book_list:
+                        if filter_option is title or author and keyword is not in their respected filter:
+                            then, append to the new_list,
+                        otherwise, do nothing (skipping that book),
+                    return the new_list filtered.
+    """
     new_list: list[Book] = []
     for book in book_list:
         if (
@@ -261,6 +279,12 @@ def __filtering(keyword: str, book_list: list[Book], filter_option: str) -> list
 
 
 def __filter_again_prompt() -> bool:
+    """
+    Helper method to prompt user to filter again and assign return yes or no.
+
+    post-condition: prints to user, if user enter no then return True to assign to is_valid to break while loop,
+                    otherwise, return False to continue the while loop.
+    """
     return input("Would you like to filter by author again? yes or no?").strip().lower() == "no"
 
 
