@@ -234,21 +234,55 @@ def __filter_results(searched_books: list[Book]) -> list[Book]:
                     return filtered_list.
     """
     filtered_list: list[Book] = searched_books.copy()
-    if input("Would you like to filter by Author? yes or no").strip().lower() == "yes":
+    filter_types: list[str] = ["title", "author", "genre","read"]
+    keyword: str = ""
+    for filter_type in filter_types:
         is_valid: bool = False
         while not is_valid:
-            keyword: str = input("Please enter title you want to filter")
-            filtered_list = __filtering(keyword, filtered_list, "title")
+            if (filter_type == "title"
+                and input("Would you like to filter by title? yes or no").strip().lower() == "yes"):
+                    keyword = input("Please enter title you want to filter")
+            elif (filter_type == "author"
+                  and input("Would you like to filter by Author? yes or no").strip().lower() == "yes"):
+                    keyword: str = input("Please enter author you want to filter")
+            elif (filter_type == "genre"
+                  and input("Would you like to filter by Genre? yes or no").strip().lower() == "yes"):
+                    keyword: str = input("Please enter genre you want to filter")
+            if filter_type != "read":
+                __filtering(keyword, filtered_list, filter_type)
+            else:
+                if input("Would you like to filter by read? yes or no").strip().lower() == "yes":
+                    read: bool = input("Would you like to filter books by if read? yes or no?").strip().lower() == "yes"
+                    filtered_list = __filtering_read(read, filtered_list)
             is_valid = __filter_again_prompt()
-
-    if input("Would you like to filter by Author? yes or no").strip().lower() == "yes":
-        is_valid: bool = False
-        while not is_valid:
-            keyword: str = input("Please enter author you want to filter")
-            filtered_list = __filtering(keyword, filtered_list, "author")
-            is_valid = __filter_again_prompt()
-            
     return filtered_list
+
+
+def __filtering_read(read: bool, book_list: list[Book]) -> list[Book]:
+    """
+    Helper method that filters books that have been read
+    
+    input: a boolean, read represents of users read book filter,
+           a List, book_list represents a list of searched books,
+    output: a list, represents a list of filtered books,
+    pre-conditions: keyword ≠ empty,
+                    book_list ≠ empty, book_list[Book 0...n]
+    post-condition: create a new_list,
+                        for each book in book_list:
+                            if user filter is read and book is not read or 
+                            user filter is not read and book is read:
+                                append to new_list
+                    return the new_list filtered.
+    """
+    new_list: list[Book] = []
+    for book in book_list:
+        if (
+            read
+            and not book.get_read()
+            or not read
+            and book.get_read()):
+            new_list.append(book)
+    return new_list
 
 
 def __filtering(keyword: str, book_list: list[Book], filter_option: str) -> list[Book]:
@@ -260,9 +294,9 @@ def __filtering(keyword: str, book_list: list[Book], filter_option: str) -> list
            a String, filter_options represents the type of filtering is occurring.
     output: a list, represents a list of filtered books,
     pre-conditions: keyword ≠ empty,
-                    book_list ≠ empty,
+                    book_list ≠ empty, book_list[Book 0...n]
                     filter_option ≠ empty.
-    post-conditions: created a new_list,
+    post-conditions: create a new_list,
                      for each book in book_list:
                         if filter_option is title or author and keyword is not in their respected filter:
                             then, append to the new_list,
@@ -272,8 +306,13 @@ def __filtering(keyword: str, book_list: list[Book], filter_option: str) -> list
     new_list: list[Book] = []
     for book in book_list:
         if (
-            filter_option == "title" and keyword not in book.get_title() or 
-            filter_option == "author" and keyword not in book.get_author()): 
+            filter_option == "title"
+            and keyword not in book.get_title()
+            or filter_option == "genre"
+            and keyword not in book.get_genre()
+            or filter_option == "author"
+            and keyword not in book.get_author()
+        ): 
             new_list.append(book)
     return new_list
 
