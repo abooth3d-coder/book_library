@@ -178,7 +178,7 @@ def remove_book() -> None:
                     removes the chosen book from the dictionary,
                     prints a success message to user.
     """
-    selected_book: Book | None = prompt_search_selecting_operations()
+    selected_book: Book | None = __prompt_search_selecting_operations()
     if selected_book is None: return
     selected_barcode = selected_book.get_barcode()
     del __get_books()[selected_barcode]
@@ -202,7 +202,7 @@ def read_book() -> None:
                         prints read confirm message.
                     otherwise, print book already read.
     """
-    selected_book: Book | None = prompt_search_selecting_operations()
+    selected_book: Book | None = __prompt_search_selecting_operations()
     if selected_book is None:
         return
     selected_barcode = selected_book.get_barcode()
@@ -213,9 +213,58 @@ def read_book() -> None:
     else:
         print("Book already read")
 
-    
 
-def prompt_search_selecting_operations() -> Book | None:
+def __filter_results(searched_books: list[Book]) -> list[Book]:
+    """
+    filter search results by user.
+
+    input: a list; list of books that represents searched books
+    output: a list, list of books that represents of filtered books
+    pre-conditions: searched_books ≠ empty
+    post-conditions: Initialise filtered_list with searched_books
+                    guides user into a series of different filters,
+                    if user selects that filter:
+                        while is not valid:
+                            prompts user to enter a keyword to filter.
+                            for each book, if keyword is in list:
+                                then remove book,
+                            ask user if they want to filter again,
+                                then repeat
+                                otherwise, set valid to True.
+                    return filtered_list.
+    """
+    filtered_list: list[Book] = searched_books.copy()
+    if input("Would you like to filter by Author? yes or no").strip().lower() == "yes":
+        is_valid: bool = False
+        while not is_valid:
+            keyword: str = input("Please enter title you want to filter")
+            filtered_list = __filtering(keyword, filtered_list, "title")
+            is_valid = __filter_again_prompt()
+
+    if input("Would you like to filter by Author? yes or no").strip().lower() == "yes":
+        is_valid: bool = False
+        while not is_valid:
+            keyword: str = input("Please enter author you want to filter")
+            filtered_list = __filtering(keyword, filtered_list, "author")
+            is_valid = __filter_again_prompt()
+            
+    return filtered_list
+            
+def __filtering(keyword: str, book_list: list[Book], filter_option: str) -> list[Book]:
+    new_list: list[Book] = []
+    for book in book_list:
+        if (
+            filter_option == "title" and keyword not in book.get_title() or 
+            filter_option == "author" and keyword not in book.get_author()): 
+            new_list.append(book)
+    return new_list
+
+
+def __filter_again_prompt() -> bool:
+    return input("Would you like to filter by author again? yes or no?").strip().lower() == "no"
+
+
+def __prompt_search_selecting_operations() -> Book | None:
     """
     channels user into the prompt, search and selecting book operations.
 
