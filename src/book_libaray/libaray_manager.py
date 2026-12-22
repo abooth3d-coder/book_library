@@ -239,16 +239,8 @@ def __filter_results(searched_books: list[Book]) -> list[Book]:
     for filter_type in filter_types:
         is_valid: bool = False
         while not is_valid:
-            if (filter_type == "title"
-                and input("Would you like to filter by title? yes or no").strip().lower() == "yes"):
-                    keyword = input("Please enter title you want to filter")
-            elif (filter_type == "author"
-                  and input("Would you like to filter by Author? yes or no").strip().lower() == "yes"):
-                    keyword: str = input("Please enter author you want to filter")
-            elif (filter_type == "genre"
-                  and input("Would you like to filter by Genre? yes or no").strip().lower() == "yes"):
-                    keyword: str = input("Please enter genre you want to filter")
-            if filter_type != "read":
+            __print_filter_type_prompt(filter_type)
+            if filter_type != "read" or keyword != "":
                 __filtering(keyword, filtered_list, filter_type)
             else:
                 if input("Would you like to filter by read? yes or no").strip().lower() == "yes":
@@ -256,6 +248,47 @@ def __filter_results(searched_books: list[Book]) -> list[Book]:
                     filtered_list = __filtering_read(read, filtered_list)
             is_valid = __filter_again_prompt()
     return filtered_list
+
+
+def __print_filter_type_prompt(filter_type: str) -> str | bool:
+    """
+    Helper Method to print prompt and capture filter keyword.
+
+    input: filter_type, a String - represents the filter option.
+    output: keyword, a String - that represents the Keyword user is filtering.
+                    OR a Boolean -  that presents the users read filter option,
+    pre-conditions: True
+    post-conditions: initilise keyword,
+                    checks and match the keyword to the filter option,
+                    if filter type is title, author or genre,
+                        then, prints filter option choice prompt confirmation,
+                            if yes, then prompts user to enter a keyword to filter and assign to keyword.
+                    otherwise if read, prints read filter option choice prompt confirmation
+                            if yes, then prompts user if read or not read option then assign to keyword.
+                    returns filter_list
+    """
+    keyword: str | bool = ""
+    if filter_type in ("title", "genre", "author"):
+        confirm = (
+            input(f"Would you like to filter by {filter_type}? yes or no: ")
+            .strip()
+            .lower()
+        )
+        if confirm == "yes":
+            keyword = input(f"Please enter {filter_type} you want to filter: ").strip().lower()
+
+    elif filter_type == "read":
+        confirm = (
+            input("Would you like to filter by read status? yes or no: ")
+            .strip()
+            .lower()
+        )
+        if confirm == "yes":
+            keyword = (
+                input("Filter for books you have read? yes or no: ").strip().lower()
+                == "yes"
+            )
+    return keyword
 
 
 def __filtering_read(read: bool, book_list: list[Book]) -> list[Book]:
